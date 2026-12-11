@@ -4,10 +4,10 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import javax.xml.transform.TransformerException;
 
@@ -17,6 +17,7 @@ import org.uma.jmetal.component.termination.impl.TerminationByEvaluations;
 import org.uma.jmetal.operator.crossover.CrossoverOperator;
 import org.uma.jmetal.operator.mutation.MutationOperator;
 import org.uma.jmetal.problem.Problem;
+import org.uma.jmetal.solution.Solution;
 import org.uma.jmetal.util.JMetalException;
 import org.uma.jmetal.util.SolutionListUtils;
 import org.uma.jmetal.util.fileoutput.impl.DefaultFileOutputContext;
@@ -139,6 +140,22 @@ public class MoFGBML_Basic_Main {
 		System.exit(0);
 	}
 
+	static <S extends Solution<?>> List<S> archiveFront(Set<S> archive) {
+		List<S> solutions = new ArrayList<>(archive);
+		if (solutions.isEmpty()) {
+			return Collections.emptyList();
+		}
+		// Rank at most 100 nonempty partitions, then rank the combined local fronts.
+		int chunkSize = 1 + (solutions.size() - 1) / 100;
+		List<S> candidates = new ArrayList<>();
+		for (int start = 0; start < solutions.size();) {
+			int end = start + Math.min(chunkSize, solutions.size() - start);
+			candidates.addAll(SolutionListUtils.getNonDominatedSolutions(solutions.subList(start, end)));
+			start = end;
+		}
+		return SolutionListUtils.getNonDominatedSolutions(candidates);
+	}
+
 	/**
 	 *
 	 */
@@ -229,38 +246,7 @@ public class MoFGBML_Basic_Main {
 		/* archive population */
 		Set<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> ARC = algorithm.getArchivePopulation();
 
-		List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> ARCList = new ArrayList<>(ARC);
-
-		/*アーカイブから非劣解を抽出（分割なしversion）*/
-		//List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> nonDominatedSolutionsARC = SolutionListUtils.getNonDominatedSolutions(ARCList);
-
-		/*アーカイブから非劣解を抽出（分割ありversion）*/
-		//サブリスト数（暫定で100に設定）
-		int numberOfSublists = 100;
-
-		//サブリストを格納するリスト
-		List<List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>>> partitionedList = new ArrayList<>();
-
-		//分割に用いるパラメータの算出
-		int totalSize = ARCList.size();
-        int chunkSize = totalSize / numberOfSublists;
-        int remainder = totalSize % numberOfSublists;
-        int start = 0;
-
-        // 元のリストの要素をサブリストに分割
-        for (int i = 0; i < numberOfSublists; i++) {
-            int end = start + chunkSize + (i < remainder ? 1 : 0);
-            partitionedList.add(new ArrayList<>(ARCList.subList(start, end)));
-            start = end;
-        }
-
-        // partitionedList内の各サブリストにgetNonDominatedSolutionsを適用し，結果を統合
-        List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> mergedList = partitionedList.stream()
-                .flatMap(list -> SolutionListUtils.getNonDominatedSolutions(list).stream())
-                .collect(Collectors.toList());
-
-        //統合後のリストから非劣解を抽出し，最終的な個体群とする
-        List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> nonDominatedSolutionsARC = SolutionListUtils.getNonDominatedSolutions(mergedList);
+		List<PittsburghSolution_Basic<MichiganSolution_Basic<Rule_Basic>>> nonDominatedSolutionsARC = archiveFront(ARC);
 
 		String outputRootDir = Consts.EXPERIMENT_ID_DIR;
 		new PittsburghSolutionListOutputX(nonDominatedSolutionsARC)

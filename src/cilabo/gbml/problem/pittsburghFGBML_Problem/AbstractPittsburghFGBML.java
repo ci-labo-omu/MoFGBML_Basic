@@ -5,12 +5,10 @@ import org.uma.jmetal.problem.Problem;
 
 import cilabo.data.DataSet;
 import cilabo.fuzzy.classifier.Classifier;
-import cilabo.gbml.objectivefunction.pittsburgh.NumberOfRules;
 import cilabo.gbml.solution.michiganSolution.MichiganSolution;
 import cilabo.gbml.solution.michiganSolution.MichiganSolution.MichiganSolutionBuilder;
 import cilabo.gbml.solution.pittsburghSolution.PittsburghSolution;
 import cilabo.gbml.solution.util.attribute.NumberOfWinner;
-import cilabo.main.ExperienceParameter.OBJECTIVES_FOR_PITTSBURGH;
 
 public abstract class AbstractPittsburghFGBML <pittsburghSolutionObject extends PittsburghSolution<michiganSolution>,
 		michiganSolution extends MichiganSolution<?>>
@@ -40,19 +38,25 @@ public abstract class AbstractPittsburghFGBML <pittsburghSolutionObject extends 
 	}
 
 
-	public void removeNoWinnerMichiganSolution(PittsburghSolution<michiganSolution> solution) {
-		if(solution.getNumberOfVariables() == 0) {throw new ArithmeticException("This PittsburghSolution has no michiganSolution");}
-		for(int i=0; i<solution.getNumberOfVariables(); i++) {
-			if((int)solution.getVariable(i).getAttribute((new NumberOfWinner<PittsburghSolution<michiganSolution>>()).getAttributeId()) < 1) {
-				solution.removeVariable(i); i--;
+	public void removeNoWinnerMichiganSolution(pittsburghSolutionObject solution) {
+		int before = solution.getNumberOfVariables();
+		if (before == 0) {
+			throw new ArithmeticException("This PittsburghSolution has no michiganSolution");
+		}
+		String winnerKey = new NumberOfWinner<michiganSolution>().getAttributeId();
+		for (int i = before - 1; i >= 0; i--) {
+			int wins = (int) solution.getVariable(i).getAttribute(winnerKey);
+			if (wins < 1) {
+				solution.removeVariable(i);
 			}
 		}
-		NumberOfRules<PittsburghSolution<michiganSolution>> function2 = new NumberOfRules<PittsburghSolution<michiganSolution>>();
-		double f2 = function2.function(solution);
-		solution.setObjective(OBJECTIVES_FOR_PITTSBURGH.NumberOfRule.toInt(), f2);
-
-		if(solution.getNumberOfVariables() == 0) {
+		int after = solution.getNumberOfVariables();
+		if (after == 0) {
 			throw new ArithmeticException("PittsburghSolution has no winner michiganSolution");
+		}
+		if (after != before) {
+			// Removing a tied rule can change predictions and all dependent attributes.
+			evaluate(solution);
 		}
 	}
 

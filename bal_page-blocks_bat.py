@@ -18,7 +18,7 @@ def detection_async(_request):
                              _request["experimentID"],
                              _request["parallelCores"],
                              _request["trainFile"],
-                             _request["testFile"]])
+                             _request["testFile"]], check=True)
     
     return result
 

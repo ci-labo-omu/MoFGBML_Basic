@@ -4,6 +4,10 @@
   <artifactId>MoFGBML</artifactId>
   <version>23.0.0-SNAPSHOT-Basic</version>
 
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
   <build>
     <sourceDirectory>src</sourceDirectory>
     <testSourceDirectory>srctest</testSourceDirectory>
@@ -26,7 +30,7 @@
           <archive>
             <manifest>
               <mainClass>cilabo.main.impl.basic.MoFGBML_Basic_Main</mainClass>
-              <classpathPrefix>dependency/</classpathPrefix>>
+              <classpathPrefix>dependency/</classpathPrefix>
               <addClasspath>true</addClasspath>
               <addExtensions>true</addExtensions>
             </manifest>

@@ -7,17 +7,19 @@ AIが金融や医療診断といった高リスクの意思決定に利用され
 
 **依存関係について**  
 
-jMetal等のライブラリを使用しているため，ソースコードだけでは，依存関係でエラーが起こるかもしれません．Mavenというビルドツールを使っているので，依存関係のエラーを解決する手間が省けていると思います．
+jMetal等のライブラリを使用しているため，ソースコードだけでは，依存関係でエラーが起こる可能性があります．ビルドツールにMavenを使うことで，依存関係のエラーを解決しています．
 
 
 **簡単な使い方** 
 
-本リポジトリはMavenプロジェクトになっているので，EclipseなどのIDEを使って開いてください．pom.xmlに依存関係を定義しているので，Eclipseであれば，`pom.xmlを右クリック → 実行 → 3 Maven install`を実行することで，依存関係のエラーが解決できます．
+本リポジトリはMavenプロジェクトになっているので，EclipseなどのIDEを使って開いてください．pom.xmlに依存関係を定義しているので，Eclipseであれば，pom.xmlを右クリック → 実行 → 3 Maven installを実行することで，依存関係のエラーが解決できます．
 
 
 **実行可能JARファイルの生成**
 
-まず，pom.xmlのJARファイル名，main関数を指定してください．次に，`pom.xmlを右クリック → 実行 → 6 Maven build`を実行し，ゴールにpackageを指定して実行してください．その後，targetディレクトリ内に実行可能JARファイルとその他必要な依存関係ライブラリが生成されるので，適宜実験を行ってください．
+pom.xml のあるフォルダで mvn clean package を実行してください（Maven と JDK が必要です）．Eclipse では pom.xmlを右クリック → 実行 → Maven build のゴールに clean package を指定します．エントリーポイントは cilabo.main.impl.basic.MoFGBML_Basic_Main に設定済みです．
+
+生成物は target/MoFGBML-23.0.0-SNAPSHOT-Basic.jar と target/dependency/ です．実行時には JAR と同じフォルダに dependency/ を置いてください．
 
 
 **その他**  
@@ -33,17 +35,19 @@ When AI is used for high-risk decisions such as finance and medical diagnosis, t
 
 **About dependencies**
 
-Since we are using libraries such as jMetal, dependency errors may occur in the source code alone. We use a build tool called Maven, which saves us the trouble of resolving dependency errors.
+Since this repository uses libraries such as jMetal, dependency errors may occur when using the source code alone. Maven is used as a build tool to manage dependencies and resolve these errors.
 
 
 **Simple usage**  
 
-Open this repository as a Maven project using an IDE such as Eclipse. Since the dependencies are defined in pom.xml, you can resolve the dependency errors by `right-clicking pom.xml → Run → 3 Maven install` if you are using Eclipse.
+This repository is organized as a Maven project. Please open it using an IDE such as Eclipse. Since the dependencies are defined in pom.xml, Eclipse users can resolve dependency errors by selecting Right-click pom.xml → Run As → 3 Maven install.
 
 
 **Generation of executable JAR file**  
 
-First, specify the JAR file name and main function in pom.xml'. Next, `right-click pom.xml → Run → 6 Maven build` and specify package as the goal. This will generate an executable JAR file and other necessary dependency libraries in the target directory. Please conduct your experiments.
+Run mvn clean package in the directory containing pom.xml (Maven and a JDK are required). In Eclipse, right-click pom.xml, select Run As → Maven build, and specify clean package as the build goals. The entry point is already configured as cilabo.main.impl.basic.MoFGBML_Basic_Main.
+
+The generated outputs are target/MoFGBML-23.0.0-SNAPSHOT-Basic.jar and target/dependency/. When running the JAR file, ensure that the dependency/ directory is located in the same directory as the JAR file.
 
 
 **Other**  

@@ -12,3 +12,6 @@ jMetal.log.1
 jMetal.*
 
 !target/*.jar
+
+/hs_err_pid23404.log
+/replay_pid23404.log
